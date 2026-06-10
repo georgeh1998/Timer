@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    // kover 0.9.1 は AGP の com.android.kotlin.multiplatform.library プラグインに未対応
+    // (android 拡張を要求して構成に失敗する)。対応版がリリースされたら有効化する。
+    // alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -55,6 +58,16 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
+        jvmTest.dependencies {
+            implementation(libs.kotlin.testJunit)
+            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
+            implementation(compose.desktop.currentOs)
+            implementation(libs.kotlinx.coroutinesSwing)
+            implementation(libs.koin.test)
         }
     }
 }

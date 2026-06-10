@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    name: Unit tests (JVM) & compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # 全テスト(Layer 1〜4。Compose UI テストはヘッドレスで動くため xvfb 不要)
+      - name: Run unit tests
+        run: ./gradlew :shared:jvmTest
+
+      # JVM / Android ターゲットのコンパイル検証(iOS は macOS ランナーが必要なためリリース前に手動実行)
+      - name: Compile all JVM/Android targets
+        run: ./gradlew :androidApp:assembleDebug :desktopApp:compileKotlin
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: shared/build/reports/tests/jvmTest/

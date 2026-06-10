@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -71,7 +72,8 @@ fun PomodoroScreen(
             onClick = { showSettings = true },
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(16.dp),
+                .padding(16.dp)
+                .testTag(PomodoroScreenTags.SETTINGS),
         ) {
             Text(text = stringResource(Res.string.settings))
         }
@@ -96,6 +98,7 @@ fun PomodoroScreen(
                     uiState.settings.cycles,
                 ),
                 style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.testTag(PomodoroScreenTags.PHASE_CYCLE),
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -103,6 +106,7 @@ fun PomodoroScreen(
                 style = MaterialTheme.typography.displayLarge,
                 fontSize = 64.sp,
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag(PomodoroScreenTags.REMAINING),
             )
             Spacer(modifier = Modifier.height(8.dp))
             if (uiState.isAllFinished) {
@@ -110,13 +114,16 @@ fun PomodoroScreen(
                     text = stringResource(Res.string.cycle_finished),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag(PomodoroScreenTags.FINISHED),
                 )
             }
             Spacer(modifier = Modifier.height(32.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button(
                     onClick = { if (uiState.isRunning) viewModel.pause() else viewModel.start() },
-                    modifier = Modifier.height(56.dp),
+                    modifier = Modifier
+                        .height(56.dp)
+                        .testTag(PomodoroScreenTags.START_PAUSE),
                     enabled = !uiState.isAllFinished,
                 ) {
                     val label = when {
@@ -128,7 +135,9 @@ fun PomodoroScreen(
                 }
                 OutlinedButton(
                     onClick = { viewModel.reset() },
-                    modifier = Modifier.height(56.dp),
+                    modifier = Modifier
+                        .height(56.dp)
+                        .testTag(PomodoroScreenTags.RESET),
                 ) {
                     Text(text = stringResource(Res.string.reset), fontSize = 18.sp)
                 }
@@ -174,7 +183,9 @@ private fun PomodoroSettingsDialog(
                     label = { Text(text = stringResource(Res.string.work_minutes)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(PomodoroScreenTags.WORK_FIELD),
                 )
                 OutlinedTextField(
                     value = breakText,
@@ -182,7 +193,9 @@ private fun PomodoroSettingsDialog(
                     label = { Text(text = stringResource(Res.string.break_minutes)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(PomodoroScreenTags.BREAK_FIELD),
                 )
                 OutlinedTextField(
                     value = cyclesText,
@@ -190,7 +203,9 @@ private fun PomodoroSettingsDialog(
                     label = { Text(text = stringResource(Res.string.repeat_count)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(PomodoroScreenTags.CYCLES_FIELD),
                 )
             }
         },
@@ -203,12 +218,16 @@ private fun PomodoroSettingsDialog(
                         cyclesText.toIntOrNull() ?: PomodoroSettings().cycles,
                     )
                 },
+                modifier = Modifier.testTag(PomodoroScreenTags.OK),
             ) {
                 Text(text = stringResource(Res.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag(PomodoroScreenTags.CANCEL),
+            ) {
                 Text(text = stringResource(Res.string.cancel))
             }
         },

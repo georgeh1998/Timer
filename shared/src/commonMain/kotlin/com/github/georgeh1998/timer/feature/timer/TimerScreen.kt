@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -68,7 +69,8 @@ fun TimerScreen(
             onClick = { showSettings = true },
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(16.dp),
+                .padding(16.dp)
+                .testTag(TimerScreenTags.SETTINGS),
         ) {
             Text(text = stringResource(Res.string.settings))
         }
@@ -87,6 +89,7 @@ fun TimerScreen(
                 style = MaterialTheme.typography.displayLarge,
                 fontSize = 64.sp,
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag(TimerScreenTags.REMAINING),
             )
             Spacer(modifier = Modifier.height(8.dp))
             if (uiState.isFinished) {
@@ -94,13 +97,16 @@ fun TimerScreen(
                     text = stringResource(Res.string.time_up),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag(TimerScreenTags.TIME_UP),
                 )
             }
             Spacer(modifier = Modifier.height(32.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Button(
                     onClick = { if (uiState.isRunning) viewModel.pause() else viewModel.start() },
-                    modifier = Modifier.height(56.dp),
+                    modifier = Modifier
+                        .height(56.dp)
+                        .testTag(TimerScreenTags.START_PAUSE),
                     enabled = !uiState.isFinished,
                 ) {
                     val label = when {
@@ -112,7 +118,9 @@ fun TimerScreen(
                 }
                 OutlinedButton(
                     onClick = { viewModel.reset() },
-                    modifier = Modifier.height(56.dp),
+                    modifier = Modifier
+                        .height(56.dp)
+                        .testTag(TimerScreenTags.RESET),
                 ) {
                     Text(text = stringResource(Res.string.reset), fontSize = 18.sp)
                 }
@@ -157,7 +165,9 @@ private fun TimerSettingsDialog(
                     label = { Text(text = stringResource(Res.string.hours)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TimerScreenTags.HOURS_FIELD),
                 )
                 OutlinedTextField(
                     value = minutesText,
@@ -165,7 +175,9 @@ private fun TimerSettingsDialog(
                     label = { Text(text = stringResource(Res.string.minutes)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TimerScreenTags.MINUTES_FIELD),
                 )
                 OutlinedTextField(
                     value = secondsText,
@@ -173,7 +185,9 @@ private fun TimerSettingsDialog(
                     label = { Text(text = stringResource(Res.string.seconds)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(TimerScreenTags.SECONDS_FIELD),
                 )
             }
         },
@@ -184,12 +198,16 @@ private fun TimerSettingsDialog(
             TextButton(
                 onClick = { onConfirm(hours, minutes, seconds) },
                 enabled = hours + minutes + seconds > 0,
+                modifier = Modifier.testTag(TimerScreenTags.OK),
             ) {
                 Text(text = stringResource(Res.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag(TimerScreenTags.CANCEL),
+            ) {
                 Text(text = stringResource(Res.string.cancel))
             }
         },

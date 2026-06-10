@@ -1,7 +1,9 @@
 package com.github.georgeh1998.timer.di
 
 import com.github.georgeh1998.timer.core.SystemTimeSource
+import com.github.georgeh1998.timer.core.SystemWallClock
 import com.github.georgeh1998.timer.core.TimeSource
+import com.github.georgeh1998.timer.core.WallClock
 import com.github.georgeh1998.timer.feature.current.CurrentTimeViewModel
 import com.github.georgeh1998.timer.feature.pomodoro.PomodoroViewModel
 import com.github.georgeh1998.timer.feature.timer.TimerViewModel
@@ -13,6 +15,7 @@ import org.koin.dsl.module
 
 val appModule = module {
     singleOf(::SystemTimeSource) { bind<TimeSource>() }
+    singleOf(::SystemWallClock) { bind<WallClock>() }
     viewModelOf(::PomodoroViewModel)
     viewModelOf(::TimerViewModel)
     viewModelOf(::CurrentTimeViewModel)
