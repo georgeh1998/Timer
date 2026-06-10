@@ -1,49 +1,22 @@
 package com.github.georgeh1998.timer
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import org.jetbrains.compose.resources.painterResource
-
-import timer.shared.generated.resources.Res
-import timer.shared.generated.resources.compose_multiplatform
+import androidx.compose.runtime.Composable
+import com.github.georgeh1998.timer.feature.current.CurrentTimeViewModel
+import com.github.georgeh1998.timer.feature.pomodoro.PomodoroViewModel
+import com.github.georgeh1998.timer.feature.timer.TimerViewModel
+import com.github.georgeh1998.timer.ui.TimerApp
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-@Preview
 fun App() {
-    MaterialTheme {
-        var showContent by remember { mutableStateOf(false) }
-        Column(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .safeContentPadding()
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Button(onClick = { showContent = !showContent }) {
-                Text("Click me!")
-            }
-            AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
-                }
-            }
-        }
-    }
+    // ページ切替で破棄されないよう、Pager の外(ルート)で ViewModel を取得する
+    val pomodoroViewModel: PomodoroViewModel = koinViewModel()
+    val currentTimeViewModel: CurrentTimeViewModel = koinViewModel()
+    val timerViewModel: TimerViewModel = koinViewModel()
+
+    TimerApp(
+        pomodoroViewModel = pomodoroViewModel,
+        currentTimeViewModel = currentTimeViewModel,
+        timerViewModel = timerViewModel,
+    )
 }

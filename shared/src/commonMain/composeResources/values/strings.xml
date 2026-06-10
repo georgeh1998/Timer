@@ -1,0 +1,32 @@
+<resources>
+    <!-- Common -->
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="reset">Reset</string>
+    <string name="settings">Settings</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Page titles -->
+    <string name="pomodoro_title">Pomodoro</string>
+    <string name="current_title">Clock</string>
+    <string name="timer_title">Timer</string>
+
+    <!-- Pomodoro -->
+    <string name="work">Work</string>
+    <string name="break_label">Break</string>
+    <string name="cycle_progress">%1$d / %2$d</string>
+    <string name="cycle_finished">All cycles finished!</string>
+    <string name="work_minutes">Work (min)</string>
+    <string name="break_minutes">Break (min)</string>
+    <string name="repeat_count">Repeats</string>
+    <string name="pomodoro_settings">Pomodoro settings</string>
+
+    <!-- Timer -->
+    <string name="time_up">Time's up!</string>
+    <string name="timer_settings">Timer settings</string>
+    <string name="hours">Hours</string>
+    <string name="minutes">Minutes</string>
+    <string name="seconds">Seconds</string>
+</resources>

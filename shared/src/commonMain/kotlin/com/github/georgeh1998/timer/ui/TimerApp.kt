@@ -33,7 +33,8 @@ fun TimerApp(
                 state = pagerState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .safeContentPadding(),
+                    .safeContentPadding()
+                    .pagerMouseDrag(pagerState),
             ) { page ->
                 val isPageVisible = pagerState.currentPage == page
                 when (page) {

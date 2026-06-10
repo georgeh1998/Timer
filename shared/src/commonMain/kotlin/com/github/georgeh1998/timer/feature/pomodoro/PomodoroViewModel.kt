@@ -5,8 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.github.georgeh1998.timer.core.CountdownEngine
 import com.github.georgeh1998.timer.core.TimeSource
 import com.github.georgeh1998.timer.core.TimerEvent
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -19,8 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-class PomodoroViewModel @Inject constructor(
+class PomodoroViewModel(
     private val timeSource: TimeSource,
 ) : ViewModel() {
 
@@ -32,7 +29,7 @@ class PomodoroViewModel @Inject constructor(
 
     private var tickJob: Job? = null
 
-    // タイマーの論理的な進行は実時間(elapsedRealtime)基準。
+    // タイマーの論理的な進行は実時間(単調増加クロック)基準。
     // ティックループは表示更新のみを担うため、止めても進行は狂わない。
     private var startElapsed = 0L
     private var accumulatedMillis = 0L

@@ -1,0 +1,32 @@
+<resources>
+    <!-- Common -->
+    <string name="start">開始</string>
+    <string name="pause">一時停止</string>
+    <string name="resume">再開</string>
+    <string name="reset">リセット</string>
+    <string name="settings">設定</string>
+    <string name="ok">OK</string>
+    <string name="cancel">キャンセル</string>
+
+    <!-- Page titles -->
+    <string name="pomodoro_title">ポモドーロ</string>
+    <string name="current_title">時計</string>
+    <string name="timer_title">タイマー</string>
+
+    <!-- Pomodoro -->
+    <string name="work">作業</string>
+    <string name="break_label">休憩</string>
+    <string name="cycle_progress">%1$d / %2$d</string>
+    <string name="cycle_finished">全サイクル完了!</string>
+    <string name="work_minutes">作業(分)</string>
+    <string name="break_minutes">休憩(分)</string>
+    <string name="repeat_count">繰り返し回数</string>
+    <string name="pomodoro_settings">ポモドーロ設定</string>
+
+    <!-- Timer -->
+    <string name="time_up">時間です!</string>
+    <string name="timer_settings">タイマー設定</string>
+    <string name="hours">時</string>
+    <string name="minutes">分</string>
+    <string name="seconds">秒</string>
+</resources>

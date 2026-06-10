@@ -1,7 +1,12 @@
 package com.github.georgeh1998.timer
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import com.github.georgeh1998.timer.di.initKoin
 
-@HiltAndroidApp
-class TimerApplication : Application()
+class TimerApplication : Application() {
+
+    override fun onCreate() {
+        super.onCreate()
+        initKoin()
+    }
+}

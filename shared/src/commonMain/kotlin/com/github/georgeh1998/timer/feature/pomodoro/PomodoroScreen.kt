@@ -1,4 +1,4 @@
-package com.github.georgeh1998.timer.feature.timer
+package com.github.georgeh1998.timer.feature.pomodoro
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,19 +24,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.github.georgeh1998.timer.R
 import com.github.georgeh1998.timer.core.toClockHMS
+import org.jetbrains.compose.resources.stringResource
+import timer.shared.generated.resources.Res
+import timer.shared.generated.resources.break_label
+import timer.shared.generated.resources.break_minutes
+import timer.shared.generated.resources.cancel
+import timer.shared.generated.resources.cycle_finished
+import timer.shared.generated.resources.cycle_progress
+import timer.shared.generated.resources.ok
+import timer.shared.generated.resources.pause
+import timer.shared.generated.resources.pomodoro_settings
+import timer.shared.generated.resources.pomodoro_title
+import timer.shared.generated.resources.repeat_count
+import timer.shared.generated.resources.reset
+import timer.shared.generated.resources.resume
+import timer.shared.generated.resources.settings
+import timer.shared.generated.resources.start
+import timer.shared.generated.resources.work
+import timer.shared.generated.resources.work_minutes
 
 @Composable
-fun TimerScreen(
-    viewModel: TimerViewModel,
+fun PomodoroScreen(
+    viewModel: PomodoroViewModel,
     isPageVisible: Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -57,7 +73,7 @@ fun TimerScreen(
                 .align(Alignment.TopEnd)
                 .padding(16.dp),
         ) {
-            Text(text = stringResource(R.string.settings))
+            Text(text = stringResource(Res.string.settings))
         }
 
         Column(
@@ -65,8 +81,21 @@ fun TimerScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = stringResource(R.string.timer_title),
+                text = stringResource(Res.string.pomodoro_title),
                 style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            val phaseLabel = when (uiState.phase) {
+                PomodoroPhase.WORK -> stringResource(Res.string.work)
+                PomodoroPhase.BREAK -> stringResource(Res.string.break_label)
+            }
+            Text(
+                text = phaseLabel + "  " + stringResource(
+                    Res.string.cycle_progress,
+                    uiState.currentCycle,
+                    uiState.settings.cycles,
+                ),
+                style = MaterialTheme.typography.titleLarge,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -76,9 +105,9 @@ fun TimerScreen(
                 fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            if (uiState.isFinished) {
+            if (uiState.isAllFinished) {
                 Text(
-                    text = stringResource(R.string.time_up),
+                    text = stringResource(Res.string.cycle_finished),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -88,12 +117,12 @@ fun TimerScreen(
                 Button(
                     onClick = { if (uiState.isRunning) viewModel.pause() else viewModel.start() },
                     modifier = Modifier.height(56.dp),
-                    enabled = !uiState.isFinished,
+                    enabled = !uiState.isAllFinished,
                 ) {
                     val label = when {
-                        uiState.isRunning -> stringResource(R.string.pause)
-                        uiState.remainingMillis < uiState.totalMillis -> stringResource(R.string.resume)
-                        else -> stringResource(R.string.start)
+                        uiState.isRunning -> stringResource(Res.string.pause)
+                        hasProgress(uiState) -> stringResource(Res.string.resume)
+                        else -> stringResource(Res.string.start)
                     }
                     Text(text = label, fontSize = 18.sp)
                 }
@@ -101,19 +130,17 @@ fun TimerScreen(
                     onClick = { viewModel.reset() },
                     modifier = Modifier.height(56.dp),
                 ) {
-                    Text(text = stringResource(R.string.reset), fontSize = 18.sp)
+                    Text(text = stringResource(Res.string.reset), fontSize = 18.sp)
                 }
             }
         }
     }
 
     if (showSettings) {
-        TimerSettingsDialog(
-            initialHours = uiState.settingHours,
-            initialMinutes = uiState.settingMinutes,
-            initialSeconds = uiState.settingSeconds,
-            onConfirm = { h, m, s ->
-                viewModel.updateSettings(h, m, s)
+        PomodoroSettingsDialog(
+            initialSettings = uiState.settings,
+            onConfirm = { work, breakMin, cycles ->
+                viewModel.updateSettings(work, breakMin, cycles)
                 showSettings = false
             },
             onDismiss = { showSettings = false },
@@ -121,43 +148,46 @@ fun TimerScreen(
     }
 }
 
+private fun hasProgress(uiState: PomodoroUiState): Boolean =
+    uiState.phase != PomodoroPhase.WORK ||
+        uiState.currentCycle > 1 ||
+        uiState.remainingMillis < uiState.settings.workMillis
+
 @Composable
-private fun TimerSettingsDialog(
-    initialHours: Int,
-    initialMinutes: Int,
-    initialSeconds: Int,
-    onConfirm: (hours: Int, minutes: Int, seconds: Int) -> Unit,
+private fun PomodoroSettingsDialog(
+    initialSettings: PomodoroSettings,
+    onConfirm: (workMinutes: Int, breakMinutes: Int, cycles: Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var hoursText by remember { mutableStateOf(initialHours.toString()) }
-    var minutesText by remember { mutableStateOf(initialMinutes.toString()) }
-    var secondsText by remember { mutableStateOf(initialSeconds.toString()) }
+    var workText by remember { mutableStateOf(initialSettings.workMinutes.toString()) }
+    var breakText by remember { mutableStateOf(initialSettings.breakMinutes.toString()) }
+    var cyclesText by remember { mutableStateOf(initialSettings.cycles.toString()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.timer_settings)) },
+        title = { Text(text = stringResource(Res.string.pomodoro_settings)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
-                    value = hoursText,
-                    onValueChange = { hoursText = it },
-                    label = { Text(text = stringResource(R.string.hours)) },
+                    value = workText,
+                    onValueChange = { workText = it },
+                    label = { Text(text = stringResource(Res.string.work_minutes)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = minutesText,
-                    onValueChange = { minutesText = it },
-                    label = { Text(text = stringResource(R.string.minutes)) },
+                    value = breakText,
+                    onValueChange = { breakText = it },
+                    label = { Text(text = stringResource(Res.string.break_minutes)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
-                    value = secondsText,
-                    onValueChange = { secondsText = it },
-                    label = { Text(text = stringResource(R.string.seconds)) },
+                    value = cyclesText,
+                    onValueChange = { cyclesText = it },
+                    label = { Text(text = stringResource(Res.string.repeat_count)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -165,19 +195,21 @@ private fun TimerSettingsDialog(
             }
         },
         confirmButton = {
-            val hours = hoursText.toIntOrNull() ?: 0
-            val minutes = minutesText.toIntOrNull() ?: 0
-            val seconds = secondsText.toIntOrNull() ?: 0
             TextButton(
-                onClick = { onConfirm(hours, minutes, seconds) },
-                enabled = hours + minutes + seconds > 0,
+                onClick = {
+                    onConfirm(
+                        workText.toIntOrNull() ?: PomodoroSettings().workMinutes,
+                        breakText.toIntOrNull() ?: PomodoroSettings().breakMinutes,
+                        cyclesText.toIntOrNull() ?: PomodoroSettings().cycles,
+                    )
+                },
             ) {
-                Text(text = stringResource(R.string.ok))
+                Text(text = stringResource(Res.string.ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.cancel))
+                Text(text = stringResource(Res.string.cancel))
             }
         },
     )
